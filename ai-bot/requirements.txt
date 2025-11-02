@@ -1,0 +1,11 @@
+fastapi[all]
+sqlalchemy[asyncio]
+asyncpg
+python-jose[cryptography]
+passlib[bcrypt]
+pandas
+langchain
+python-dotenv
+
+uvicorn[standard]
+polars
