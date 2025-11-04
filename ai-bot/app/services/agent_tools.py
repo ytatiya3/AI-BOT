@@ -4,7 +4,7 @@ class MissingValueTool:
     @staticmethod
     def apply(df):
         df = df.fillna("N/A")
-        return df, "Filled missing values with 'N/A'"
+        return {"df": df, "log": "Filled missing values with 'N/A'"}
 
 class DuplicateRemover:
     @staticmethod
@@ -12,7 +12,7 @@ class DuplicateRemover:
         before = len(df)
         df = df.drop_duplicates()
         after = len(df)
-        return df, f"Removed {before - after} duplicate rows"
+        return {"df": df, "log": f"Removed {before - after} duplicate rows"}
 
 class FormatNormalizer:
     @staticmethod
@@ -20,4 +20,4 @@ class FormatNormalizer:
         for col in df.columns:
             if df[col].dtype == object:
                 df[col] = df[col].astype(str).str.strip().str.lower()
-        return df, "Normalized text formatting"
+        return {"df": df, "log": "Normalized text formatting"}

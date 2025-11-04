@@ -1,0 +1,7 @@
+Name,Age,Email
+John,25,john@example.com
+Unknown,30,invalid_format@example.com
+Alice,25,alice@example.com
+Doe,30,alice1@example.com
+King,45,missing@example.com
+Queen,56,missing@example.com

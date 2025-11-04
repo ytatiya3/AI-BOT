@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db_setup import get_db
 from app.storage import save_upload, save_cleaned
-from app.services.cleaner import mock_ai_cleaning_agent
+from app.services.cleaner import ai_cleaning_agent
 from app.crud import save_file_record
 from app.schemas import FileUploadResponse
 from app.routers.auth import get_current_user
@@ -19,11 +19,11 @@ async def upload_csv(
     if not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV files are allowed.")
     file_path = save_upload(file)
-    df, steps = await mock_ai_cleaning_agent(file_path)
+    df, steps = await ai_cleaning_agent(file_path)
     cleaned_path = save_cleaned(df, file.filename)
     await save_file_record(db, current_user.id, file.filename, cleaned_path, steps)
     return {
-        "message": "File cleaned successfully",
+        "message": "File Uploaded successfully",
         "original_file": file_path,
         "cleaned_file": cleaned_path,
         "steps": steps

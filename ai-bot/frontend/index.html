@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSV Cleaner</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css"/>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #f5f7f9;
+      color: #2c3e50;
+    }
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 1rem;
+    }
+    .card h2 {
+      color:#2980b9;
+      margin-bottom:.9em;
+      font-weight:500;
+    }
+    .actions {
+      margin-top:1.2em;
+      display:flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap:10px;
+    }
+    input, button {
+      margin: .3em 0;
+      padding: .7em;
+      border-radius:7px;
+      border:1px solid #dbe6ee;
+    }
+    input[type=file] {
+      border:none;
+      background:transparent;
+    }
+    button {
+      cursor:pointer;
+      font-size:1rem;
+      min-width:70px;
+      border:none;
+      box-shadow: 0 1px 5px #ccd5e1;
+      transition: background .18s;
+    }
+    button:disabled {
+      background: #c4cbd2 !important;
+      cursor: not-allowed;
+    }
+    .output, .debug {
+      max-width:480px;
+      margin:1.4em auto;
+      padding: 1.2em;
+      background:#f8f8f8;
+      border-radius:8px;
+      white-space: pre-wrap;
+      font-size:1.02em;
+    }
+    .debug {
+      color:#ce4747;
+      font-size:0.97em;
+    }
+    .toast {
+      position:fixed;
+      top:30px;
+      left:50%;
+      transform:translateX(-50%);
+      min-width:200px;
+      max-width:400px;
+      background:#34495e;
+      color:#fff;
+      padding: 1em 2em;
+      border-radius:12px;
+      z-index:999;
+      box-shadow:0 6px 18px #2222;
+      opacity:0.97;
+      display:none;
+      font-size:1.09em;
+      text-align:center;
+    }
+    .input-group {
+      display: flex;
+      gap: 0.7em;
+    }
+    @media (max-width:600px){
+      .card, .output, .debug {max-width:95vw;}
+      .actions {flex-direction:column;}
+    }
+  </style>
+</head>
+<body>
+  <h1><i class="fa-solid fa-file-csv"></i> CSV Cleaner</h1>
+
+  <div class="card" id="auth-card">
+    <h2><i class="fa-solid fa-user-circle"></i> Register / Login</h2>
+    <div class="input-group">
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+    </div>
+    <div class="actions">
+      <button onclick="register()" style="background:#27ae60;color:white;">
+        <i class="fa-solid fa-user-plus"></i> Register
+      </button>
+      <button onclick="login()" style="background:#2980b9;color:white;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </button>
+    </div>
+    <div id="auth-status"></div>
+  </div>
+
+  <div class="card" id="upload-card">
+    <h2><i class="fa-solid fa-upload"></i> Upload CSV</h2>
+    <div class="input-group">
+      <input type="file" id="csvfile">
+      <button onclick="uploadCSV()" style="background:#27ae60;color:white;">
+        <i class="fa-solid fa-cloud-upload-alt"></i> Upload
+      </button>
+    </div>
+    <div id="upload-status"></div>
+  </div>
+
+  <div class="card" id="workflow-card">
+    <h2><i class="fa-solid fa-robot"></i> Workflow Actions</h2>
+    <div style="color:#555;font-size:0.98em;margin-bottom:1.2em;">
+      Use <b>Auto Clean</b> for cleaning in one click. Manual workflow buttons disable after auto clean.
+    </div>
+    <div class="actions">
+      <button id="startBtn" onclick="startWorkflow()" style="background:#2980b9;color:white;">
+        <i class="fa-solid fa-play"></i> Start Workflow
+      </button>
+      <button id="nextBtn" onclick="nextStep()" style="background:#f39c12;color:white;">
+        <i class="fa-solid fa-arrow-right"></i> Next Issue
+      </button>
+      <button id="confirmBtn" onclick="confirmStep()" style="background:#27ae60;color:white;">
+        <i class="fa-solid fa-check"></i> Confirm
+      </button>
+      <button id="rejectBtn" onclick="rejectStep()" style="background:#c0392b;color:white;">
+        <i class="fa-solid fa-times"></i> Reject
+      </button>
+      <button id="finishBtn" onclick="finishWorkflow()" style="background:#34495e;color:white;">
+        <i class="fa-solid fa-flag-checkered"></i> Finish
+      </button>
+      <button id="autoBtn" onclick="autoClean()" style="background:#8e44ad;color:white;">
+        <i class="fa-solid fa-magic"></i> Auto Clean
+      </button>
+      <button onclick="downloadReport()" style="background:#16a085;color:white;">
+        <i class="fa-solid fa-file-pdf"></i> Report
+      </button>
+    </div>
+  </div>
+
+  <div class="card" id="download-card">
+    <h2><i class="fa-solid fa-download"></i> Download Cleaned File</h2>
+    <div class="input-group">
+      <input type="text" id="cleaned-filename" placeholder="cleaned_YYYYMMDDHHMMSS.csv">
+      <button onclick="downloadCleaned()" style="background:#27ae60;color:white;">
+        <i class="fa-solid fa-download"></i> Download
+      </button>
+    </div>
+  </div>
+
+  <div id="workflow-status" class="output"></div>
+  <div id="download-status" class="output"></div>
+
+<script>
+  let jwt = '';
+  let workflowStarted = false;
+  let sessionId = '';
+  let autoCleaned = false;
+
+  function showToast(msg, isError=false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.background = isError ? '#c0392b' : '#34495e';
+    toast.style.display = 'block';
+    setTimeout(()=>toast.style.display='none', 2000);
+  }
+  function setAuthStatus(msg) {
+    document.getElementById('auth-status').textContent = msg;
+  }
+  function setUploadStatus(msg) {
+    // Only show the message field from the response
+    let idx = msg.indexOf(':');
+    let json = msg;
+    if (idx !== -1) json = msg.slice(idx + 1).trim();
+    try {
+      let data = JSON.parse(json);
+      document.getElementById('upload-status').textContent = data.message || msg;
+    } catch {
+      document.getElementById('upload-status').textContent = msg;
+    }
+  }
+  function setWorkflowStatus(msg) {
+    document.getElementById('workflow-status').innerHTML = msg;
+  }
+  function setDownloadStatus(msg) {
+    document.getElementById('download-status').textContent = msg;
+  }
+  function disableManualWorkflow(disable) {
+    ['nextBtn','confirmBtn','rejectBtn','finishBtn'].forEach(id=> {
+      document.getElementById(id).disabled = disable;
+    });
+  }
+
+  // ---- AUTH ----
+  async function register() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    if (!username || !password)
+      return setAuthStatus("Enter username and password");
+    sendRequest('auth/register', 'POST', {username, password}, 'json', setAuthStatus);
+  }
+
+  async function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    if (!username || !password)
+      return setAuthStatus("Enter username and password");
+    const formData = new URLSearchParams();
+    formData.append('username', username);
+    formData.append('password', password);
+    fetch('http://127.0.0.1:8000/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/x-www-form-urlencoded'},
+      body: formData
+    }).then(res=>res.json())
+      .then(data => {
+        if (data.access_token) {
+          jwt = data.access_token;
+          setAuthStatus('Login successful!');
+        } else {
+          setAuthStatus('Login failed: ' + JSON.stringify(data));
+        }
+      });
+  }
+
+  // ---- FILE ----
+  async function uploadCSV() {
+    const fileInput = document.getElementById('csvfile');
+    if (!fileInput.files.length)
+      return setUploadStatus('No file selected');
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    sendRequest('files/upload', 'POST', formData, 'json', setUploadStatus);
+  }
+
+  // ---- WORKFLOW ----
+  async function startWorkflow() {
+    const fileInput = document.getElementById('csvfile');
+    if (!fileInput.files.length) {
+      setWorkflowStatus('No file selected');
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    fetch('http://127.0.0.1:8000/workflow/start', {
+      method:'POST',
+      headers:{'Authorization':'Bearer '+jwt},
+      body:formData
+    }).then(res=>res.json()).then(data=>{
+      if (data.summary) {
+        setWorkflowStatus(data.summary.map((s,i)=>`${i+1}. ${s}`).join('<br>'));
+        if (data.id) {
+          sessionId = data.id;
+          workflowStarted = true;
+        }
+      } else {
+        setWorkflowStatus('Workflow start failed: ' + JSON.stringify(data));
+      }
+      autoCleaned = false;
+      disableManualWorkflow(false);
+    });
+  }
+
+  async function nextStep()     { stepAction('next');}
+  async function confirmStep()  { stepAction('confirm');}
+  async function rejectStep()   { stepAction('reject');}
+  async function finishWorkflow(){ stepAction('finish');}
+  async function autoClean() {
+    if (!workflowStarted || !sessionId) {
+      setWorkflowStatus('Start workflow first');
+      return;
+    }
+    fetch(`http://127.0.0.1:8000/workflow/autoclean?session_id=${sessionId}`,{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+jwt}
+    }).then(res=>res.json()).then(data=>{
+      if (data.summary) {
+        setWorkflowStatus('Auto Clean Summary:<br>' + data.summary.map((s,i)=>`${i+1}. ${s}`).join('<br>'));
+      } else {
+        setWorkflowStatus('Auto Clean: ' + JSON.stringify(data));
+      }
+      autoCleaned = true;
+      disableManualWorkflow(true);
+    });
+  }
+  async function downloadReport() {
+    if (!workflowStarted || !sessionId) {
+      setWorkflowStatus('Start workflow first');
+      return;
+    }
+    fetch('http://127.0.0.1:8000/workflow/report', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + jwt,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ session_id: sessionId })
+    }).then(async res => {
+      if (res.ok) {
+        const blob = await res.blob();
+        downloadBlob(blob, 'cleaning_report.pdf');
+        setWorkflowStatus('Downloaded: cleaning_report.pdf');
+      } else {
+        setWorkflowStatus('Report download failed');
+      }
+    });
+  }
+  async function downloadCleaned() {
+    const filename = document.getElementById('cleaned-filename').value.trim();
+    if (!filename) {
+      setDownloadStatus('Enter cleaned filename');
+      return;
+    }
+    fetch('http://127.0.0.1:8000/files/download/' + filename, {
+      method:'GET',
+      headers:{'Authorization':'Bearer '+jwt}
+    }).then(async res=>{
+      if (res.ok) {
+        const blob = await res.blob();
+        downloadBlob(blob,filename);
+        setDownloadStatus('Downloaded: ' + filename);
+      } else {
+        setDownloadStatus('Download failed');
+      }
+    });
+  }
+
+  // ---- HELPERS ----
+  async function sendRequest(path, method, body, responseType, cb){
+    fetch('http://127.0.0.1:8000/' + path, {
+      method, headers: body instanceof FormData
+      ? {'Authorization':'Bearer '+jwt}
+      : {'Content-Type':'application/json','Authorization':'Bearer '+jwt},
+      body: body instanceof FormData ? body : JSON.stringify(body)
+    }).then(res=> res[responseType]())
+      .then(data=> cb(path.split('/')[1]+': '+JSON.stringify(data)));
+  }
+  function downloadBlob(blob, filename){
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function stepAction(action){
+    if (!workflowStarted || !sessionId) {
+      setWorkflowStatus('Start workflow first');
+      return;
+    }
+    fetch(`http://127.0.0.1:8000/workflow/${action}?session_id=${sessionId}`,{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+jwt}
+    }).then(res=>res.json()).then(data=>{
+      if (data.summary) {
+        setWorkflowStatus(data.summary.map((s,i)=>`${i+1}. ${s}`).join('<br>'));
+      } else {
+        setWorkflowStatus(JSON.stringify(data));
+      }
+    });
+  }
+  // fetchAction removed (not used)
+</script>
+</body>
+</html>

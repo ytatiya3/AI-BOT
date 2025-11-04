@@ -20,3 +20,16 @@ class FileRecord(Base):
     cleaning_steps = Column(Text)
     created_at = Column(DateTime, default=datetime.utcnow)
     owner = relationship('User', back_populates='files')
+
+class CleaningSession(Base):
+    __tablename__ = 'cleaning_sessions'
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(String, unique=True, nullable=False)
+    user_id = Column(Integer, ForeignKey('users.id'))
+    file_path = Column(String)
+    cleaned_file_path = Column(String, nullable=True)
+    steps = Column(Text)
+    current_step = Column(Integer, default=0)
+    status = Column(String, default='active')
+    created_at = Column(DateTime, default=datetime.utcnow)
+    user = relationship('User')

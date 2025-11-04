@@ -3,3 +3,6 @@ John,25,john@example.com
 ,30,invalid@
 Alice,25,alice@example.com
 John,25,john@example.com
+doe,,alice1@example.com
+king,45,
+queen,56,

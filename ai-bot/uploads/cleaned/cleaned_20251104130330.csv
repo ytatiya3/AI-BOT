@@ -1,0 +1,7 @@
+Name,Age,Email
+john,25.0,john@example.com
+n/a,30.0,invalid@
+alice,25.0,alice@example.com
+doe,n/a,alice1@example.com
+king,45.0,n/a
+queen,56.0,n/a
