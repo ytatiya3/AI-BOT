@@ -1,0 +1,268 @@
+{
+	"info": {
+		"_postman_id": "8413ffb2-02ac-47e7-84a0-55cd3f6c248f",
+		"name": "AI-BOT",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "31353643"
+	},
+	"item": [
+		{
+			"name": "REG",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"username\": \"testuser\", \"password\": \"testpass\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8000/auth/register"
+			},
+			"response": []
+		},
+		{
+			"name": "LOGIN",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "testuser",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "test",
+							"type": "text"
+						}
+					]
+				},
+				"url": "http://localhost:8000/auth/login"
+			},
+			"response": []
+		},
+		{
+			"name": "protected",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlciIsImV4cCI6MTc2MjExODAxNH0.ihHmbKuit1TIAh8MllrRZEK3t9rVGgm0UBEqkIIWDD0"
+					}
+				],
+				"url": "http://localhost:8000/auth/protected"
+			},
+			"response": []
+		},
+		{
+			"name": "UPLOAD FILE",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "DOWNLOAD",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "http://localhost:8000/files/download/cleaned_20251103020246.csv"
+			},
+			"response": []
+		},
+		{
+			"name": "W | START",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc2MjI4MDMzNn0.Nr3AATjuZuFUxZyB9gvC7xK3lnWVMIvKt5qQq3nG924"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "postman-cloud:///1f0b82b0-63bc-4410-ba55-89807fe4c3a0"
+						}
+					]
+				},
+				"url": "http://127.0.0.1:8000/workflow/start"
+			},
+			"response": []
+		},
+		{
+			"name": "W | AUTOCLEAN",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc2MjI4MDMzNn0.Nr3AATjuZuFUxZyB9gvC7xK3lnWVMIvKt5qQq3nG924"
+					}
+				],
+				"url": "http://127.0.0.1:8000/workflow/autoclean"
+			},
+			"response": []
+		},
+		{
+			"name": "W | NEXT",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJleHAiOjE3NjIyODA3NjV9.cB34c7BOD-8Ot7Kr_50-U1Uk8WSNnIorQ2F8UL2Mhqk"
+					}
+				],
+				"url": {
+					"raw": "http://127.0.0.1:8000/workflow/next?session_id=b80df22f-3838-4906-a3ba-6a609a1fe4a3",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"workflow",
+						"next"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "b80df22f-3838-4906-a3ba-6a609a1fe4a3"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "W | REJECT",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer <your_token>"
+					}
+				],
+				"url": {
+					"raw": "http://127.0.0.1:8000/workflow/reject?session_id=<session_id>",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"workflow",
+						"reject"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "<session_id>"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "W | FINSH",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer <your_token>"
+					}
+				],
+				"url": {
+					"raw": "http://127.0.0.1:8000/workflow/finish?session_id=<session_id>",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"workflow",
+						"finish"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "<session_id>"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "REPORT",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer <your_token>"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"session_id\": \"<session_id>\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://127.0.0.1:8000/workflow/report"
+			},
+			"response": []
+		},
+		{
+			"name": "W | CONFIRM",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		}
+	]
+}
